@@ -121,6 +121,8 @@ workspace; the toolkit lives in `gst-automation` next to it.
   field). Do not invent GSTINs.
 - Legal deadlines: GSTR-1 by the 11th, GSTR-3B by the 20th of the
   following month (QRMP and composition differ - ask if unsure).
+- `status` exits 1 when something is OVERDUE - report the finding; it
+  is not a command failure.
 
 ## Identifier checks
 
