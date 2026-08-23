@@ -23,7 +23,13 @@ workspace; the toolkit lives in `gst-automation` next to it.
 - New business: `./quickstart.sh ../DATA/<name>` (wizard: identity,
   validated GSTIN, templates, doctor preflight).
 - Tally/Excel exports: `python3 -m gstauto.cli import --file X.csv
-  --kind sales --dry-run` maps columns automatically.
+  --kind sales --dry-run` maps columns automatically. Verified mapping
+  for Tally-style headers (Bill Date/Party GSTIN/Taxable Amt/GST Rate);
+  dd/mm/yyyy dates and comma-grouped rupee amounts convert cleanly.
+  `--dry-run` first, read the UNMAPPED list, supply defaults with
+  `--set supply_type=domestic` (or per-field), then run without
+  --dry-run. Doctor the result - the GSTIN checksum check will catch
+  any party identifier the export mangled.
 
 ## Monthly cycle
 
