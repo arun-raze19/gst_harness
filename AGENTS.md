@@ -6,7 +6,7 @@ This workspace automates Indian CA + GST compliance for a business.
 
 - `gst-automation/` - the compliance engine (pure-Python stdlib, own git
   repo, 26 modules). Run as `python3 -m gstauto.cli <cmd>` from that
-  directory. 23 commands; `selftest` proves the install, `status` shows
+  directory. 22 commands; `selftest` proves the install, `status` shows
   what is due, `doctor` validates registers.
 - `DATA/` - business registers. `README.md` documents the data contract,
   `templates/` holds blank register CSVs, `sample/` a worked month.
