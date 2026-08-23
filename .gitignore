@@ -8,3 +8,5 @@ DATA/
 *.log
 out/
 __pycache__/
+.codegraph/
+.omo/
