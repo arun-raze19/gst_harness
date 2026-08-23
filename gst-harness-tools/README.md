@@ -19,6 +19,18 @@ them into `~/.gsth/.agent-presets/` and `~/.gsth/skills/` (both are
 discovered live by the running web server - no restart needed) and then
 re-runs the mount verification. Edit here, install, verify.
 
+## Disaster recovery (verified drill)
+
+Wiped `~/.gsth/.agent-presets/gst-compliance` and
+`~/.gsth/skills/gst-india-compliance`, then ran `./install.sh`:
+
+- preset reinstalled, mount re-verified (17 tools, guardrails in prompt)
+- running web server re-listed the preset (live discovery, no restart)
+- skill layer re-attached (skill.list shows gst-india-compliance)
+
+Everything needed to rebuild the AI layer is in this directory (and
+this directory is tracked in the workspace git repo).
+
 ## verify-gst-compliance-preset.mts
 
 Proves the preset mounts: boots a minimal harness context (loader, LLM runtime,
