@@ -21,6 +21,11 @@ cp "$HERE/skills/gst-india-compliance/PORTAL-GUIDE.md" "$SKILL_DST/"
 echo "installed preset -> $PRESET_DST"
 echo "installed skill  -> $SKILL_DST"
 
+if [ ! -f "$GSTDH/cordis.patch.yml" ]; then
+  cp "$HERE/home-patch.cordis.patch.yml" "$GSTDH/cordis.patch.yml"
+  echo "installed home patch -> $GSTDH/cordis.patch.yml (default preset: gst-compliance; restart gsth web to apply)"
+fi
+
 if [ -d "$HERE/../gst-harness" ]; then
   echo "--- verifying mount (clean process) ---"
   "$HERE/verify-preset.sh"

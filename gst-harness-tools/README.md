@@ -19,6 +19,14 @@ them into `~/.gsth/.agent-presets/` and `~/.gsth/skills/` (both are
 discovered live by the running web server - no restart needed) and then
 re-runs the mount verification. Edit here, install, verify.
 
+## Default preset
+
+`home-patch.cordis.patch.yml` makes **gst-compliance** this deployment's
+default agent preset (any other preset stays selectable). `install.sh`
+copies it to `~/.gsth/cordis.patch.yml` only when absent (never
+overwrites your own home patch); a `gsth web` restart applies it. Live
+confirmation: `agentPreset.list` reports `gst-compliance isDefault: true`.
+
 ## Disaster recovery (verified drill)
 
 Wiped `~/.gsth/.agent-presets/gst-compliance` and

@@ -1,0 +1,6 @@
+# Home patch layer: this deployment's default agent preset.
+# The gst-compliance preset drives the gst-automation toolkit for
+# Indian GST/CA compliance; every other preset remains selectable.
+- id: agent-presets
+  config:
+    default: gst-compliance
