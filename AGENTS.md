@@ -32,3 +32,6 @@ This workspace automates Indian CA + GST compliance for a business.
    `DATA/<business-name>/`.
 6. Rate tables are labeled "as built - verify with CA"; when a Finance
    Act or notification may have changed a rate, say so.
+7. `status` exits 1 when something is OVERDUE - that is a compliance
+   signal, not a command failure. Read its stdout; do not "retry" or
+   treat the tool as broken.
