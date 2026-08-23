@@ -106,6 +106,45 @@
 
               When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response.
 
+# ── delegation ──────────────────────────────────────────────────────────────
+
+# The `subagents` registry and its spawn/fork backends stay on the HOST
+# plane; this preset contributes the delegation TOOLS. `workflows` is
+# agent-local, so every row that reaches it shares one entry-local realm.
+- id: delegation
+  name: cordis:group
+  group: true
+  isolate:
+    workflowEngine: true
+  config:
+    - id: tool-subagent-control
+      name: '@gst-ai/gsth-tool-subagent-control'
+
+    - id: tool-subagent-list-agents
+      name: '@gst-ai/gsth-tool-subagent-control/list-agents'
+
+    - id: tool-subagent
+      name: '@gst-ai/gsth-tool-subagent'
+      config:
+        provider: spawn
+        toolName: subagent
+        backgroundMode: continuable
+
+    - id: tool-subagent-fork
+      name: '@gst-ai/gsth-tool-subagent'
+      config:
+        provider: fork
+        toolName: subagent_fork
+        backgroundMode: one-shot
+
+    - id: workflow-worker-thread
+      name: '@gst-ai/gsth-workflow-worker-thread'
+      config:
+        provider: spawn
+
+    - id: tool-workflow
+      name: '@gst-ai/gsth-tool-workflow'
+
 # ── compaction ──────────────────────────────────────────────────────────────
 
 - id: compaction

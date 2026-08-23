@@ -35,6 +35,9 @@ for (const [pkg, cfg] of [
   ['@gst-ai/gsth-token-meter', {}],
   ['@gst-ai/gsth-commands', {}],
   ['@gst-ai/gsth-user-questions', {}],
+  ['@gst-ai/gsth-subagent', {}],
+  ['@gst-ai/gsth-subagent-spawn-in-process', { providerName: 'spawn' }],
+  ['@gst-ai/gsth-subagent-fork-in-process', { providerName: 'fork' }],
 ] as const) {
   const mod = await import(pkg)
   const plugin = mod.default ?? mod
