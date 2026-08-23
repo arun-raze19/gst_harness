@@ -1,0 +1,10 @@
+# Subrepos manage their own history
+gst-harness/
+deepseek-harness/
+gst-automation/
+# User business data - never versioned
+DATA/
+# Server/derived state
+*.log
+out/
+__pycache__/

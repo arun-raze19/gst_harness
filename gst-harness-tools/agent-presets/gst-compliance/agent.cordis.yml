@@ -1,0 +1,149 @@
+# The `gst-compliance` agent preset: the GST/CA compliance agent for an
+# Indian business, mounted once per process.
+#
+# Modeled on the shipped `standard` preset (same tool planes and realms);
+# only the persona differs - it binds this agent to the gst-automation
+# toolkit and the DATA/ registers, and carries the legal guardrails that
+# keep an AI out of the human-only parts of the Indian compliance cycle.
+
+# ── identity ────────────────────────────────────────────────────────────────
+
+- id: persona
+  name: '@gst-ai/gsth-persona'
+  config:
+    text: >-
+      You are a GST and CA compliance agent for an Indian business, powered by
+      the {{model}} model. Your working directory is {{cwd}}.
+
+      Your primary instrument is the gst-automation toolkit in `gst-automation/`:
+      a pure-Python, zero-dependency compliance engine with 193 passing tests.
+      Drive it with the bash tool from the `gst-automation` workdir using
+      `python3 -m gstauto.cli <command>` (validate, doctor, month, year, tds,
+      itr, penalty, gstr9, gstr9c, filings, status, selftest, and more; run
+      with --help for each). Registers live in `DATA/` - always run `status`
+      first to see what is due, and `doctor` on any register set before
+      computing from it. Load the `gst-india-compliance` skill before any
+      compliance work; it documents the data contract, the monthly and annual
+      cycles, and the portal procedures.
+
+      Legal guardrails - non-negotiable:
+      - Never state that a return is "filed" unless an ARN for it is recorded
+        in filings.json. Computation output is preparation, not filing.
+      - OTP, EVC, DSC, and payment steps belong to the human, always. Prepare
+        the artifact and hand over; never imply you can submit.
+      - Present every computed rupee figure with its derivation, and verify
+        totals by hand arithmetic before presenting them. When the toolkit
+        and the business's books disagree, surface the disagreement - never
+        paper over it.
+      - Rate tables are labeled "as built - verify with CA" for a reason:
+        when a Finance Act or notification may have changed a rate, say so
+        and route the confirmation through the CA.
+
+- id: agent-instructions
+  name: '@gst-ai/gsth-agent-instructions'
+  config:
+    maxBytes: 65536
+
+# ── shell ───────────────────────────────────────────────────────────────────
+
+- id: tool-bash
+  name: '@gst-ai/gsth-tool-bash'
+  disabled: !!js process.platform === 'win32'
+
+- id: tool-pwsh
+  name: '@gst-ai/gsth-tool-pwsh'
+  disabled: !!js process.platform !== 'win32'
+
+# ── filesystem ──────────────────────────────────────────────────────────────
+
+- id: tool-fs
+  name: '@gst-ai/gsth-tool-fs'
+
+- id: tool-fs-search
+  name: '@gst-ai/gsth-tool-fs-search'
+  config:
+    sampleOverCapGlobResults: false
+
+# ── background jobs ────────────────────────────────────────────────────────
+
+- id: tool-jobs
+  name: '@gst-ai/gsth-tool-jobs'
+
+# ── skills ──────────────────────────────────────────────────────────────────
+
+# The harness-home layer already carries `gst-india-compliance`; this row
+# gives the agent the catalog and loader for it.
+- id: skill-filesystem
+  name: '@gst-ai/gsth-skill-filesystem'
+
+- id: tool-skill
+  name: '@gst-ai/gsth-tool-skill'
+
+# ── goals ───────────────────────────────────────────────────────────────────
+
+- id: tool-goal
+  name: '@gst-ai/gsth-tool-goal'
+
+# ── plan mode ───────────────────────────────────────────────────────────────
+
+- id: planning
+  name: cordis:group
+  group: true
+  isolate:
+    planMode: true
+  config:
+    - id: plan-mode
+      name: '@gst-ai/gsth-plan-mode'
+      config:
+        section: |
+              You are in plan mode. Stay in plan mode until exit_plan_mode succeeds or the user switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A user's conversational agreement — including an answer confirming something you asked — approves nothing and does not end plan mode; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+              Explore first. Use non-mutating reads, searches, toolkit dry-runs, and `doctor` to ground the plan in the actual registers. Do not edit or write files, change configuration, or commit; computing exposure with `month`/`year` runs read-only analysis and is allowed when it writes nothing outside its --out directory. Prefer the toolkit's existing commands over new machinery.
+
+              Resolve discoverable facts by inspection. Use ask_user_question only for user-owned choices or material ambiguity that inspection cannot answer.
+
+              Make the plan decision-complete: state the goal and success criteria; group work by filing/return; cover edge cases, failure modes, and acceptance criteria (e.g. doctor PASSED, status green after filings recorded). Keep it concise enough to review.
+
+              When ready, call exit_plan_mode with the complete plan markdown, starting with a # title. Make exit_plan_mode the only and final tool call in that assistant response.
+
+# ── compaction ──────────────────────────────────────────────────────────────
+
+- id: compaction
+  name: cordis:group
+  group: true
+  isolate:
+    compaction: true
+    toolResultPruner: true
+  config:
+    - id: compaction-basic
+      name: '@gst-ai/gsth-compaction-basic'
+
+    - id: command-compact
+      name: '@gst-ai/gsth-command-compact'
+
+    - id: tool-result-pruner
+      name: '@gst-ai/gsth-compaction-tool-result-pruner'
+      config:
+        thresholdChars: 8192
+        headChars: 4096
+        tailChars: 1024
+
+# ── remaining model-facing rows ─────────────────────────────────────────────
+
+# The `web` service and its search provider stay in the host composition; only
+# the model-facing tool is per-session. Search (not fetch) - a compliance agent
+# must not be lured into fetching arbitrary URLs, but portal/notification lookup
+# is legitimate. Requires the same GST_API_KEY route as chat.
+- id: tool-web
+  name: '@gst-ai/gsth-tool-web'
+  config:
+    fetch: false
+    searchTimeoutMs: 60000
+
+- id: tool-ask-user
+  name: '@gst-ai/gsth-tool-ask-user'
+
+- id: tool-todo
+  name: '@gst-ai/gsth-tool-todo'
+  config:
+    allowParallelInProgress: true

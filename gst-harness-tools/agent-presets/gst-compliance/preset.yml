@@ -1,0 +1,3 @@
+name: GST Compliance
+description: GST + CA compliance agent for an Indian business - drives the gst-automation toolkit (doctor, GSTR-1/3B/9, TDS, ITR, penalties) over DATA/ registers with legal guardrails baked in.
+order: 0
