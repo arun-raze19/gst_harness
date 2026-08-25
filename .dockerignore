@@ -1,0 +1,9 @@
+# build context = gst-harness/ only (everything else is sibling state)
+DATA
+gst-automation
+gst-harness-tools
+.git
+.codegraph
+.omo
+**/.git
+**/.cache

@@ -1,0 +1,64 @@
+# GST HARNESS - production stack (app in Docker, Ollama on the host GPU,
+# PostgreSQL for session + workspace state)
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: gst-postgres
+    environment:
+      POSTGRES_USER: gsth
+      POSTGRES_PASSWORD: gsth
+      POSTGRES_DB: gsth
+    ports:
+      # host-accessible for migration/admin (loopback only)
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - gsth-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gsth -d gsth"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  gst-web:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: gst-harness:production
+    container_name: gst-web
+    ports:
+      # host loopback only -> container socat (3081) -> app loopback (3080)
+      - "127.0.0.1:3080:3081"
+    extra_hosts:
+      # route to the host's Ollama (GPU) from inside the container
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Ollama ignores the bearer value; the adapter requires one to exist
+      GST_API_KEY: "ollama-local"
+      OLLAMA_BASE_URL: "http://host.docker.internal:11434/v1"
+      # no sandbox backend can work in this container (linuxkit kernel blocks
+      # landlock; bwrap needs userns+mountns Docker denies), and this container
+      # IS the security boundary (loopback-only, mounts only workspace+GSTH_HOME),
+      # so sessions default to danger-full-access instead of approval-gated
+      # workspace-write that can never actually sandbox
+      GSTH_PERMISSION_MODE: "danger-full-access"
+      # session + workspace state lives in PostgreSQL (no filesystem store)
+      GSTH_DATABASE_URL: "postgresql://gsth:gsth@postgres:5432/gsth"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      # business workspace: gst-automation engine + DATA registers (sessions cd here)
+      - "/home/arun/Desktop/GST HARNESS:/home/arun/Desktop/GST HARNESS"
+      # harness home: presets, skills, settings, sessions, storages
+      - "/home/arun/.gsth:/home/arun/.gsth"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "node -e \"fetch('http://127.0.0.1:3080/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  gsth-pgdata:

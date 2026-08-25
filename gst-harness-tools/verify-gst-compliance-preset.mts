@@ -27,8 +27,12 @@ for (const [pkg, cfg] of [
   ['@gst-ai/gsth-shell-env', {}],
   ['@gst-ai/gsth-jobs-local', {}],
   ['@gst-ai/gsth-fs-sandbox', {}],
-  ['@gst-ai/gsth-fs', { cwd: process.cwd() }],
+  // host-wide fs backend like the real server bundle: a cwd-scoped
+  // '@gst-ai/gsth-fs' cannot read ~/.gsth/skills, so skill-filesystem
+  // would list an empty catalog through ctx.fs
+  ['@gst-ai/gsth-fs-local', {}],
   ['@gst-ai/gsth-skill', {}],
+  ['@gst-ai/gsth-skill-filesystem', { gsthHome: process.env.HOME + '/.gsth' }],
   ['@gst-ai/gsth-goal', {}],
   ['@gst-ai/gsth-web', { searchProvider: 'gst-official' }],
   ['@gst-ai/gsth-user-approval', { policy: 'never' }],
@@ -60,6 +64,20 @@ const agent = handle.agent
 const tools = ctx.tools.schemas(agent).map(s => s.name).sort()
 console.log('MOUNT OK. tools:', tools.join(', '))
 const prompt = await ctx.systemPrompt.assemble(assembleContextFor(agent))
+// skill registry: the layer skill-filesystem contributes for this preset's sessions
+// (list/get take SkillViewOptions; scope selects the viewing agent's layers)
+const catalog = await ctx.skills.list({ scope: agent })
+const names = catalog.map(s => s.name)
+console.log('skill catalog:', names.join(', '))
+const ours = catalog.find(s => s.name === 'gst-india-compliance')
+if (ours) {
+  const def = await ctx.skills.get(ours.name, { scope: agent })
+  const text = def?.content ?? ''
+  console.log('gst-india-compliance body loaded:', text.includes('gstauto'), '| bytes:', text.length)
+  console.log('skill carries monthly cycle:', /monthly cycle/i.test(text))
+} else {
+  console.log('gst-india-compliance NOT IN CATALOG')
+}
 const txt = typeof prompt === 'string' ? prompt : JSON.stringify(prompt)
 console.log('prompt type:', typeof prompt, '| len:', txt.length)
 console.log('persona(gst-automation) in prompt:', txt.includes('gst-automation'))
